@@ -785,6 +785,20 @@ class TestTimerStateTracking:
         assert next_fire.hour == future_time.hour
         assert next_fire.minute == future_time.minute
 
+    def test_calculate_next_fire_time_same_second_with_microseconds(self):
+        """Daily time schedules do not wrap tomorrow inside the target second."""
+        from datetime import UTC, time
+
+        component = TimerComponent()
+        base_time = datetime(2026, 5, 19, 12, 0, 0, 500000, tzinfo=UTC)
+        spec = ScheduleSpec(at=time(12, 0, 0))
+
+        next_fire = component._calculate_next_fire_time(spec, base_time=base_time)
+
+        assert next_fire is not None
+        assert next_fire.date() == base_time.date()
+        assert next_fire.time() == time(12, 0, 0)
+
     def test_calculate_next_fire_time_datetime(self):
         """Test _calculate_next_fire_time for datetime-based schedules."""
         from datetime import UTC
